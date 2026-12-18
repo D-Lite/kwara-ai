@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Masthead, request, useLive } from "../components/live";
+import { Masthead, PollResults, request, useLive } from "../components/live";
 import { top, type SummitState } from "../lib/model";
 
 function attendeeId() {
@@ -33,6 +33,8 @@ export default function Attendee() {
 
   const load = useCallback(() => request<SummitState>("/api/state", { "x-client-id": client }), [client]);
   const { data, online, refresh } = useLive(client ? load : null);
+  const poll = data?.activePoll;
+  const choice = poll && data?.votedPollOptions[poll.id];
   const questions = [...(data?.questions ?? [])];
   if (sort === "top") questions.sort(top);
 
@@ -72,6 +74,16 @@ export default function Attendee() {
           <p className="eyebrow">Kwara AI Summit 2026 · Computer Lab 2</p>
           <h1>Live Q&A<span>.</span></h1>
         </div>
+        {poll && <section className="card poll">
+          <p className="eyebrow">Live poll</p>
+          <h2>{poll.question}</h2>
+          {choice ? <PollResults poll={poll} choice={choice} /> : <div className="choices">
+            {poll.options.map((option) =>
+              <button key={option.id} className="secondary" disabled={!!pending}
+                onClick={() => void perform("poll", `/api/polls/${poll.id}/vote`, { optionId: option.id })}>{option.label}</button>)}
+          </div>}
+          {feedback("poll")}
+        </section>}
         <section className="card">
           <h2>Ask a question</h2>
           <form onSubmit={ask}>

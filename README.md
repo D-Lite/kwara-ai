@@ -1,35 +1,37 @@
-# Kwara AI Summit 2026 workshop
+# Kwara AI Summit 2026
 
-This is the `main` workshop starter. It includes a public question form, a live feed, and a failing test for an upvote bug.
+Live Q&A and polls for Computer Lab 2. Questions appear immediately in the attendee feed. The speaker can pin, mark answered, or delete them. The projector shows the active poll or the five highest-ranked unanswered questions, with pinned questions first.
 
-## Run locally
+## Run the finished app
 
-Use Node.js 22 or later.
+Use Node.js 22 or later. This is the `finished` branch. Switch to `main` for the workshop starter.
 
 ```sh
 npm ci
-npm run db:local
-npm run dev
-```
-
-Open the URL that Vite prints and post a question. To add two example questions, run `SEED_DEMO_DATA=true npm run db:seed` after applying migrations.
-
-## Prompt, Test & Fix
-
-1. Click the same upvote button twice. It should go from zero to one and back to zero.
-2. Run `npm test` and read the failing assertion in `tests/upvotes.test.ts`.
-3. Fix `toggleUpvote` in `lib/store.ts`. Preserve one vote per attendee and question, and make the toggle safe when requests arrive close together.
-4. Run `npm test` again and repeat the two taps in your browser.
-
-## Walk through the finished app
-
-If you want to keep your exercise changes, commit them to a separate branch before switching. Then run:
-
-```sh
-git switch finished
 cp .dev.vars.example .dev.vars
 npm run db:local
 npm run dev
 ```
 
-Open `/host` for the dashboard and `/screen` for the projector. The sample local host PIN is `2026`. The finished branch has the full test and Cloudflare deployment instructions.
+Open the URL shown by Vite. Use `/` on a phone, `/host` for speaker controls, and `/screen` on the projector. The example PIN is for local development. The QR code uses the origin of the page serving it. For a local phone test, open the host or screen view using the same LAN address the phone will use.
+
+To load one sample poll and two questions into the local database, run `SEED_DEMO_DATA=true npm run db:seed` after migrations. Open the sample poll from the host dashboard. The deployment starts empty by default.
+
+## Verify
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+In a second terminal, run `HOST_PIN=2026 npm run rehearse` against the local preview at port 4173. Use the actual local PIN if it differs. The rehearsal tests all three pages, polls state from 100 attendee IDs, casts 100 concurrent votes, checks the totals, and removes its test questions and poll. Run it with no active local poll.
+
+## Deploy to Cloudflare Workers
+
+1. Authenticate with `npx wrangler login`. Run `npx wrangler d1 create kwara-ai-summit` once, or use an existing database dedicated to the event. Put its ID in `wrangler.jsonc` in place of the all-zero value.
+2. Apply the schema with `npx wrangler d1 migrations apply DB --remote`.
+3. Run `npx wrangler secret put HOST_PIN` and enter a private, high-entropy access code. The host dashboard and host APIs use this secret.
+4. From `finished`, run `npm run deploy`. Verify the deployed `/screen` QR from a phone on mobile data and from the lab network. From `/host`, open and close a temporary poll and remove the rehearsal questions and poll before the live session.
+
+The app uses App Router route handlers through vinext, a Cloudflare D1 binding, and three-second state polling. Wrangler and the production Worker use the same SQL migrations.

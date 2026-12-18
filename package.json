@@ -8,7 +8,9 @@
     "preview": "vite preview",
     "test": "vitest run --config vitest.config.ts",
     "db:local": "wrangler d1 migrations apply DB --local",
-    "db:seed": "node scripts/seed.mjs"
+    "deploy": "npm run build && wrangler deploy",
+    "db:seed": "node scripts/seed.mjs",
+    "rehearse": "node scripts/rehearse.mjs"
   },
   "dependencies": {
     "next": "^16.0.0",

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { percentages, type Poll } from "../lib/model";
 
 export async function request<T>(path: string, headers: Record<string, string> = {}, method = "GET", body?: unknown): Promise<T> {
   const response = await fetch(path, {
@@ -58,5 +60,38 @@ export function Masthead({ online }: { online?: boolean }) {
       <a className="wordmark" href="/">KWARA<span> / </span>AI SUMMIT</a>
       {online !== undefined && <span className="connection" data-online={online}>{online ? "Live" : "Reconnecting"}</span>}
     </header>
+  );
+}
+
+export function JoinPanel({ projector = false }: { projector?: boolean }) {
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
+  return (
+    <section className="join card">
+      <p className="eyebrow">Computer Lab 2</p>
+      <h2>Join the session</h2>
+      {origin && <div className="qr"><QRCodeSVG value={origin} title="QR code for the attendee page" size={280} marginSize={4} /></div>}
+      {origin && <a className="join-url" href={origin}>{new URL(origin).host}</a>}
+      {!projector && <a className="button secondary" href="/screen" target="_blank" rel="noreferrer">Open projector view ↗</a>}
+    </section>
+  );
+}
+
+export function PollResults({ poll, choice }: { poll: Poll; choice?: string }) {
+  const total = poll.options.reduce((sum, option) => sum + option.votes, 0);
+  const shares = percentages(poll.options.map((option) => option.votes));
+  return (
+    <>
+      <ul className="results">
+        {poll.options.map((option, index) => (
+          <li key={option.id}>
+            <div className="result-label"><span>{option.label}{option.id === choice && " · Your vote"}</span><strong>{shares[index]}%</strong></div>
+            <progress max={100} value={shares[index]} aria-label={option.label} />
+            <span className="muted result-count">{option.votes} {option.votes === 1 ? "vote" : "votes"}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted">{total} {total === 1 ? "vote" : "votes"} total</p>
+    </>
   );
 }
