@@ -35,3 +35,5 @@ In a second terminal, run `HOST_PIN=2026 npm run rehearse` against the local pre
 4. From `finished`, run `npm run deploy`. Verify the deployed `/screen` QR from a phone on mobile data and from the lab network. From `/host`, open and close a temporary poll and remove the rehearsal questions and poll before the live session.
 
 The app uses App Router route handlers through vinext, a Cloudflare D1 binding, and three-second state polling. Wrangler and the production Worker use the same SQL migrations.
+
+An attendee tab pauses polling while hidden and refreshes on return. With 100 attendee tabs visible continuously, three-second polling uses about 120,000 Worker requests per hour before host or projector traffic. Workers Free allows 100,000 requests per day across the account. Verify the account's plan and available capacity for the session length. See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/).

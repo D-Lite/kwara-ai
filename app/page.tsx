@@ -32,7 +32,7 @@ export default function Attendee() {
   useEffect(() => setClient(attendeeId()), []);
 
   const load = useCallback(() => request<SummitState>("/api/state", { "x-client-id": client }), [client]);
-  const { data, online, refresh } = useLive(client ? load : null);
+  const { data, online, refresh } = useLive(client ? load : null, true);
   const poll = data?.activePoll;
   const choice = poll && data?.votedPollOptions[poll.id];
   const questions = [...(data?.questions ?? [])];

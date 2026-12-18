@@ -18,7 +18,7 @@ export async function request<T>(path: string, headers: Record<string, string> =
   return response.json();
 }
 
-export function useLive<T>(load: (() => Promise<T>) | null) {
+export function useLive<T>(load: (() => Promise<T>) | null, pauseWhenHidden = false) {
   const [data, setData] = useState<T>();
   const [online, setOnline] = useState<boolean>();
   const generation = useRef(0);
@@ -40,17 +40,26 @@ export function useLive<T>(load: (() => Promise<T>) | null) {
     if (!load) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
+    let cycle = 0;
     async function tick() {
+      const current = ++cycle;
+      if (pauseWhenHidden && document.hidden) return;
       await refresh();
-      if (active) timer = setTimeout(tick, 3000);
+      if (active && current === cycle) timer = setTimeout(tick, 3000);
     }
+    function onVisibility() {
+      clearTimeout(timer);
+      void tick();
+    }
+    if (pauseWhenHidden) document.addEventListener("visibilitychange", onVisibility);
     void tick();
     return () => {
       active = false;
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
       generation.current++;
     };
-  }, [load, refresh]);
+  }, [load, pauseWhenHidden, refresh]);
   return { data, online, refresh };
 }
 
