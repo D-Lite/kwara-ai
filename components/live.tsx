@@ -66,8 +66,11 @@ export function useLive<T>(load: (() => Promise<T>) | null, pauseWhenHidden = fa
 export function Masthead({ online }: { online?: boolean }) {
   return (
     <header className="masthead">
-      <a className="wordmark" href="/">KWARA<span> / </span>AI SUMMIT</a>
-      {online !== undefined && <span className="connection" data-online={online}>{online ? "Live" : "Reconnecting"}</span>}
+      <a className="wordmark" href="/" aria-label="Kwara AI Summit home">
+        <span className="summit-mark" aria-hidden="true">K<span>.</span></span>
+        <span>KWARA <span className="wordmark-divider">/</span> AI SUMMIT</span>
+      </a>
+      {online === false && <span className="connection" role="status">Reconnecting</span>}
     </header>
   );
 }
